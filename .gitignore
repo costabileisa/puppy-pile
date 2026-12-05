@@ -1,0 +1,9 @@
+# local test output and tooling
+test/
+tex/*.png
+!tex/pup*_open.png
+!tex/pup*_closed.png
+!tex/pup*_height.png
+.claude/
+__pycache__/
+.DS_Store

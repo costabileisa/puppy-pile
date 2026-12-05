@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>tex export</title></head>
+<body style="background:#fff8ef;margin:0">
+<div id="out" style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;padding:10px"></div>
+<script>
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const COL=['#ffb9cb','#ffc7a6','#d6c6f6','#bfe0aa','#a9d6f3','#d6c6f6','#ffc7a6','#ffb9cb','#a9d6f3','#a9d6f3','#bfe0aa'];
+const RAD=[15,20,26,32,39,47,56,66,77,89,102];
+let HM=false;
+const gry=h=>{const v=Math.round(clamp(h,0,1)*255);return `rgb(${v},${v},${v})`};
+const Fc=(col,h)=>HM?(h==null?'fill="none"':`fill="${gry(h)}"`):`fill="${col}"`;
+const Sk=(col,h,w)=>(HM?(h==null?'stroke="none"':`stroke="${gry(h)}"`):`stroke="${col}"`)+` stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+const EY='#2e201c';
+const mir=s=>s+'<g transform="translate(200 0) scale(-1 1)">'+s+'</g>';
+const bg=c=>`<rect x="-12" y="-12" width="224" height="224" ${Fc(c,.25)}/>`;
+const el=(cx,cy,rx,ry,c,h)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${Fc(c,h)}/>`;
+const pa=(d,c,h)=>`<path d="${d}" ${Fc(c,h)}/>`;
+function eyes(dx,y,rx,ry,o){
+  return [-1,1].map(s=>{const cx=100+s*dx;
+    if(o.closed)return `<path d="M${cx-rx-1} ${y+2}Q${cx} ${y-ry-4} ${cx+rx+1} ${y+2}" ${Sk(o.arc||EY,.08,Math.max(3.6,rx*.5))}/>`;
+    let e=o.ring?el(cx,y,rx+3,ry+3,o.ring,.34):'';
+    e+=o.iris?el(cx,y,rx,ry,o.iris,.46)+`<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" ${Sk('#34465c',null,2.2)}/>`+el(cx,y+1,rx*.5,rx*.5,'#22303f',.48)
+             :el(cx,y,rx,ry,EY,.46);
+    return e+el(cx-rx*.3,y-ry*.36,rx*.42,rx*.42,'#fff',null)+el(cx+rx*.38,y+ry*.38,rx*.18,rx*.18,'#fff',null)}).join('');
+}
+const cheeks=(dx,y,rx=11,op=.5)=>HM?'':mir(`<ellipse cx="${100-dx}" cy="${y}" rx="${rx}" ry="${rx*.62}" fill="#ff8fab" opacity="${op}"/>`);
+const nose=(y,w=18,h=12,c='#2e201c')=>pa(`M${100-w/2} ${y}Q100 ${y-3} ${100+w/2} ${y}Q${100+w/2} ${y+h*.65} 100 ${y+h}Q${100-w/2} ${y+h*.65} ${100-w/2} ${y}Z`,c,.95)+el(100-w*.17,y+h*.24,w*.16,h*.14,'#fff',null);
+const mouth=(y,s=10,c='#2e201c',t=false)=>(t?pa(`M${100-s*.55} ${y+5}Q100 ${y+5+s*1.6} ${100+s*.55} ${y+5}Z`,'#ff8fa3',.52):'')+`<path d="M100 ${y-1}V${y+4}M${100-s} ${y+2}Q${100-s/2} ${y+8} 100 ${y+4}Q${100+s/2} ${y+8} ${100+s} ${y+2}" ${Sk(c,.06,3.2)}/>`;
+const muzzle=(cy,rx,ry,c)=>el(100,cy,rx,ry,c,.5)+(HM?el(100,cy-2,rx*.72,ry*.7,c,.6):'');
+const collar=c=>pa('M-5 150Q100 178 205 150V166Q100 194 -5 166Z',c,.4)+`<path d="M-5 151Q100 179 205 151" ${Sk('#fff',null,2.5)} stroke-opacity=".6"/>`+el(100,185,8,8,'#f7cf6e',.68)+(HM?'':'<circle cx="100" cy="185" r="8" fill="none" stroke="#e2ad48" stroke-width="2"/>')+el(97.6,182.6,2.3,2.3,'#fff',null);
+const ART=[
+ c=>bg('#9a6a50')+mir(pa('M18 100Q8 30 30 4Q64 18 88 50Z','#85583f',.56)+pa('M31 84Q26 40 37 20Q58 34 74 54Z','#f5b3bd',.46)+el(74,77,8,5.5,'#ebbd8f',null)+el(56,124,16,13,'#ebbd8f',null))
+   +muzzle(127,31,22,'#ebbd8f')+eyes(31,99,10.5,11.5,{closed:c,arc:'#f6e4d6'})+cheeks(50,124)+nose(114,14,10)+mouth(125,8)+collar(COL[0]),
+ c=>bg('#e8b26c')+pa('M-12 -12H212V62Q170 50 140 72Q118 56 100 60Q82 56 60 72Q30 50 -12 62Z','#93a0b8',.32)
+   +`<path d="M100 -10V56M84 -8Q86 30 74 62M116 -8Q114 30 126 62" ${Sk('#b7c1d3',null,2.5)}/>`
+   +mir(pa('M28 72Q28 30 48 14Q66 30 74 54Z','#dc9c55',.55)+pa('M38 64Q38 38 48 27Q60 40 65 55Z','#f5b8c0',.44)+`<path d="M22 90Q20 130 44 156M32 84Q34 120 54 146" ${Sk('#f6cf92',null,3)}/>`)
+   +muzzle(126,27,20,'#f6d6a6')+eyes(28,100,9,10,{closed:c})+cheeks(47,124,10)+nose(114,14,10)+mouth(125,8)+collar(COL[1]),
+ c=>bg('#f7e9da')+mir(pa('M22 74Q24 34 62 28Q54 48 54 68Q38 78 22 74Z','#e4c8aa',.56)+pa('M33 66Q37 44 56 37Q50 52 50 63Z','#f4bec3',.47))
+   +pa('M78 96Q100 86 122 96L116 140Q100 152 84 140Z','#fffaf3',.4)+(HM?el(100,128,14,12,'#fff',.47):'')
+   +eyes(30,96,8.5,9.5,{closed:c})+cheeks(46,120,10,.45)+nose(129,14,10,'#4b3530')+mouth(140,7,'#4b3530')+collar(COL[2]),
+ c=>bg('#ecc99b')+mir(pa('M20 76Q16 38 58 36Q54 58 46 74Z','#4e3d38',.56))
+   +`<path d="M76 66Q100 54 124 66M84 77Q100 70 116 77" ${Sk('#c9a073',.1,4.5)}/>`+muzzle(129,42,31,'#4e3d38')
+   +`<path d="M100 120V128" ${Sk('#2a1d1a',.12,3)}/>`+eyes(34,97,11.5,12,{closed:c})+cheeks(58,126,10,.45)+nose(111,19,12,'#1f1513')+mouth(126,10,'#1f1513',true)+collar(COL[3]),
+ c=>bg('#dfa05e')+pa('M93 10Q100 4 107 10L117 102H83Z','#fffaf2',null)+muzzle(131,38,30,'#fffaf2')
+   +mir(pa('M44 30Q6 40 6 104Q8 152 38 154Q60 146 58 104Q60 56 44 30Z','#6b4026',.58))
+   +eyes(30,98,9,10,{closed:c})+cheeks(45,128,10)+nose(115,22,14,'#1f1513')+mouth(130,10)+collar(COL[4]),
+ c=>bg('#ee9a48')+mir(pa('M14 98Q4 18 36 2Q72 28 88 58Z','#e2853a',.58)+pa('M29 86Q22 34 40 18Q64 38 76 60Z','#ffc3c9',.47))
+   +pa('M90 40Q100 30 110 40L120 104H80Z','#fffaf2',null)+muzzle(135,48,33,'#fffaf2')
+   +eyes(31,98,8.5,9.5,{closed:c})+cheeks(51,126,10.5)+nose(117,18,12)+mouth(130,10,EY,true)+collar(COL[5]),
+ c=>bg('#9ba8be')+mir(pa('M26 80Q24 26 52 8Q74 30 84 52Z','#7f8ca4',.57)+pa('M39 70Q39 38 52 23Q65 38 71 55Z','#f4e6ec',.46))
+   +pa('M22 122Q22 74 64 74Q86 76 92 96L100 106L108 96Q114 76 136 74Q178 74 178 122Q178 178 100 184Q22 178 22 122Z','#fbfcff',null)
+   +mir(el(70,63,10,6,'#fbfcff',null))+muzzle(130,34,25,'#fbfcff')
+   +eyes(30,99,9.5,10.5,{closed:c,iris:'#78c6f2'})+cheeks(54,130,11,.45)+nose(116,19,12,'#33333d')+mouth(130,10,'#33333d',true)+collar(COL[6]),
+ c=>bg('#fdfbf8')+[[64,40,9],[130,30,7],[150,62,6],[52,74,5],[160,118,8],[36,140,7],[146,150,5],[120,58,4],[82,30,4],[30,104,5],[172,86,4]].map(([x,y,r])=>el(x,y,r,r*.9,'#2f2a2a',null)).join('')
+   +mir(pa('M40 34Q10 42 10 98Q14 140 42 138Q60 128 58 96Q60 54 40 34Z','#2f2a2a',.58))+muzzle(131,34,27,'#fdfbf8')+el(122,140,4,3.5,'#2f2a2a',null)+el(80,144,3,3,'#2f2a2a',null)
+   +eyes(30,98,9,10,{closed:c})+cheeks(47,124,10)+nose(115,20,13,'#1f1a1a')+mouth(129,10,'#1f1a1a',true)+collar(COL[7]),
+ c=>bg('#f2bf70')+el(100,72,34,26,'#f7d293',null)+muzzle(130,38,28,'#f9dcab')
+   +mir(pa('M46 32Q10 38 10 96Q12 128 24 140Q30 132 32 142Q40 136 44 144Q62 130 60 98Q62 56 46 32Z','#c97f35',.6)+`<path d="M40 50Q24 64 26 100M50 64Q38 80 40 112" ${Sk('#b06d2a',null,3)} opacity=".55"/>`)
+   +eyes(30,98,9,10,{closed:c})+cheeks(47,126,10.5)+nose(115,21,13)+mouth(129,10,EY,true)+collar(COL[8]),
+ c=>bg('#3f3534')+mir(pa('M46 32Q10 40 10 98Q12 142 44 140Q62 130 60 98Q62 56 46 32Z','#2f2726',.58)+el(63,131,21,18,'#d48a52',.34)+el(70,76,9,6.5,'#d48a52',null))
+   +pa('M92 22Q100 16 108 22L116 94H84Z','#fffaf3',null)+muzzle(133,38,30,'#fffaf3')
+   +eyes(30,98,9,10,{closed:c,ring:'#6f5b56',arc:'#f6e4d6'})+cheeks(55,138,9,.5)+nose(116,21,13,'#1c1514')+mouth(130,10,'#1c1514',true)+collar(COL[9]),
+ c=>bg('#fffaf4')+mir(pa('M-12 -12H66Q70 26 54 50Q28 62 -12 58Z','#c4693e',null)+el(68,97,23,19,'#c4693e',null)+el(69,98,15,13,'#7a3f27',null)
+   +pa('M38 28Q6 38 6 96Q10 140 40 138Q56 128 54 96Q56 52 38 28Z','#a9542f',.58))
+   +muzzle(135,46,33,'#fffaf4')+`<path d="M68 144Q72 162 90 160M132 144Q128 162 110 160" ${Sk('#e3d2c6',.12,3)}/>`
+   +eyes(31,98,9,10,{closed:c,arc:'#f6e4d6'})+cheeks(50,130,10)+nose(116,24,15,'#1f1513')+mouth(132,11,'#1f1513',true)+collar(COL[10])
+];
+function svgOf(i,closed,mode){HM=mode>0;const body=ART[i](closed);HM=false;
+  const inner=mode?`<defs><filter id="b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${mode===1?2.6:10}"/></filter></defs><g filter="url(#b)">${body}</g>`:body;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="512" height="512">${inner}</svg>`)}
+const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
+async function exportAll(px=1024){
+  const done=[];
+  for(let i=0;i<11;i++)for(const [tag,cl,mode] of [['open',false,0],['closed',true,0],['height',false,1]]){
+    const im=await loadImg(svgOf(i,cl,mode));const c=document.createElement('canvas');c.width=c.height=px;
+    const x=c.getContext('2d');if(mode){x.fillStyle='rgb(64,64,64)';x.fillRect(0,0,px,px)}x.drawImage(im,0,0,px,px);
+    await fetch('/save',{method:'POST',body:JSON.stringify({name:`pup${i}_${tag}.png`,data:c.toDataURL('image/png')})});done.push(`${i}_${tag}`)}
+  return done.length;
+}
+</script>
+</body></html>
